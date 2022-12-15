@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Gift {
+  id           Int        @id @default(autoincrement())
+  name         String
+  completed    Boolean    @default(false)
+  price        Decimal?    @db.Money @default(0)
+  notes        String?
+  recipient    Recipient  @relation(fields: [recipientId], references: [id])
+  recipientId  Int        
+  collection   Collection @relation(fields: [collectionId], references: [id])
+  collectionId Int        
+}
+
+model Collection {
+  id    Int    @id @default(autoincrement())
+  gifts Gift[]
+  name  String
+}
+
+model Recipient {
+  id   Int    @id @default(autoincrement())
+  name String
+  gifts Gift[]
+}
