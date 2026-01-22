@@ -1,10 +1,18 @@
-import prisma from '../../../lib/prisma';
+import prisma from '../../../lib/prisma'
 
 export default async function handle(req, res) {
   if (req.method === 'POST') {
     try {
-      const { name, recipientId, collectionId, price, completed, notes, isGiftIdea } = req.body;
-      
+      const {
+        name,
+        recipientId,
+        collectionId,
+        price,
+        completed,
+        notes,
+        isGiftIdea,
+      } = req.body
+
       const result = await prisma.gift.create({
         data: {
           name,
@@ -15,13 +23,13 @@ export default async function handle(req, res) {
           notes: notes || null,
           isGiftIdea: isGiftIdea || false,
         },
-      });
-      return res.json(result);
+      })
+      return res.json(result)
     } catch (error) {
-      return res.status(500).json({ error: error.message });
+      return res.status(500).json({ error: error.message })
     }
   }
-  
+
   if (req.method === 'GET') {
     const gifts = await prisma.gift.findMany({
       include: {
@@ -29,7 +37,7 @@ export default async function handle(req, res) {
         collection: true,
       },
       orderBy: { id: 'desc' },
-    });
-    return res.json(gifts);
+    })
+    return res.json(gifts)
   }
 }

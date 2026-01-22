@@ -3,6 +3,7 @@
 ## Color Palette
 
 ### Primary Colors (Green) - Actions & Success
+
 - `primary-50`: #f0fdf4 - Very light backgrounds
 - `primary-100`: #dcfce7 - Light backgrounds
 - `primary-200`: #bbf7d0 - Light borders
@@ -17,6 +18,7 @@
 **Use For:** Main action buttons, completed states, checkboxes, success indicators, progress bars
 
 ### Accent Colors (Blue) - Links & Information
+
 - `accent-50`: #eff6ff - Very light backgrounds
 - `accent-100`: #dbeafe - Light backgrounds
 - `accent-200`: #bfdbfe - Stats card borders
@@ -31,6 +33,7 @@
 **Use For:** Navigation links, "View all years" links, informational badges, secondary hover states, drag-drop indicators
 
 ### Neutral Colors (Slate) - UI Foundation
+
 - `slate-50`: Background for cards, sections
 - `slate-100`: Hover states for neutral elements
 - `slate-200`: Borders for cards and inputs
@@ -45,12 +48,14 @@
 **Use For:** Text, borders, neutral backgrounds, secondary UI elements
 
 ### Utility Colors
+
 - **Danger/Delete**: Use `red-600`, `red-700`, `red-100`
 - **Christmas Theme**: Light red accents (red-50, red-100) for seasonal feel
 
 ## Typography
 
 ### Font Sizes
+
 ```
 text-xs   → 12px  → Labels, captions, meta info
 text-sm   → 14px  → Secondary text, small buttons
@@ -64,6 +69,7 @@ text-5xl  → 48px  → Hero titles
 ```
 
 ### Font Weights
+
 ```
 font-normal   (400) → Body text, descriptions
 font-medium   (500) → Subtle emphasis, secondary labels
@@ -72,6 +78,7 @@ font-bold     (700) → Page headings, stats, prices
 ```
 
 ### Typography Hierarchy
+
 - **Page Title**: `text-4xl font-bold text-slate-800`
 - **Section Header**: `text-2xl font-bold text-slate-800`
 - **Card Title**: `text-lg font-semibold text-slate-800`
@@ -82,6 +89,7 @@ font-bold     (700) → Page headings, stats, prices
 ## Spacing Scale
 
 ### Padding/Margins
+
 ```
 p-2  →  8px   → Tight spacing (small buttons, badges)
 p-3  → 12px   → Compact (list items, inline forms)
@@ -91,6 +99,7 @@ p-8  → 32px   → Large section padding (page containers)
 ```
 
 ### Gap Sizes
+
 ```
 gap-1  →  4px  → Very tight (icon + text)
 gap-2  →  8px  → Tight (button groups)
@@ -105,6 +114,7 @@ gap-8  → 32px  → Extra large (major sections)
 ### Buttons
 
 #### Primary Button
+
 ```jsx
 <button className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-semibold shadow-md transition-colors">
   Primary Action
@@ -112,6 +122,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Secondary Button
+
 ```jsx
 <button className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition-colors">
   Secondary Action
@@ -119,6 +130,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Danger Button
+
 ```jsx
 <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold shadow-md transition-colors">
   Delete
@@ -126,6 +138,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Ghost Button
+
 ```jsx
 <button className="px-4 py-2 bg-transparent text-slate-700 rounded-lg hover:bg-slate-100 border-2 border-slate-200 font-medium transition-colors">
   Ghost Action
@@ -135,6 +148,7 @@ gap-8  → 32px  → Extra large (major sections)
 ### Cards
 
 #### Standard Card
+
 ```jsx
 <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
   {/* Card content */}
@@ -142,6 +156,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Interactive Card
+
 ```jsx
 <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6 hover:shadow-lg hover:border-primary-400 transition-all">
   {/* Card content */}
@@ -149,6 +164,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Completed Item Card
+
 ```jsx
 <div className="bg-primary-50 rounded-lg border-2 border-primary-300 p-4">
   {/* Completed item */}
@@ -158,16 +174,19 @@ gap-8  → 32px  → Extra large (major sections)
 ### Form Inputs
 
 #### Text Input
+
 ```jsx
 <input className="w-full px-4 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500" />
 ```
 
 #### Active/Editing Input
+
 ```jsx
 <input className="w-full px-3 py-2 border-2 border-primary-300 rounded-lg focus:outline-none focus:border-primary-500" />
 ```
 
 #### Select
+
 ```jsx
 <select className="w-full px-4 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500">
   <option>Option 1</option>
@@ -175,6 +194,7 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Textarea
+
 ```jsx
 <textarea className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500 min-h-[200px]"></textarea>
 ```
@@ -182,6 +202,7 @@ gap-8  → 32px  → Extra large (major sections)
 ### Links
 
 #### Navigation Link
+
 ```jsx
 <a href="/" className="text-slate-600 hover:text-accent-600 transition-colors">
   Link Text
@@ -189,14 +210,21 @@ gap-8  → 32px  → Extra large (major sections)
 ```
 
 #### Link with Icon (Breadcrumb)
+
 ```jsx
-<a href="/" className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors group">
-  <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform">...</svg>
+<a
+  href="/"
+  className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors group"
+>
+  <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform">
+    ...
+  </svg>
   Back to Home
 </a>
 ```
 
 #### Inline Action Link
+
 ```jsx
 <a href="/" className="text-accent-600 hover:text-accent-700 underline">
   View Details
@@ -206,60 +234,67 @@ gap-8  → 32px  → Extra large (major sections)
 ### Interactive States
 
 #### Hover States
+
 - Buttons: Background color darkens by 100 shade
 - Cards: `hover:shadow-lg hover:border-primary-400`
 - Links/Text: `hover:text-primary-700`
 - Icons: `group-hover:translate-x-1` or similar
 
 #### Focus States
+
 - All inputs: `focus:outline-none focus:border-primary-500`
 - Buttons: Keep visible outline for accessibility
 
 #### Drag & Drop States
+
 - Drag Over: `border-primary-400 bg-primary-50`
 - Draggable: `cursor-move`
 
 #### Loading/Disabled States
+
 - Disabled: `disabled:opacity-50 disabled:cursor-not-allowed`
 - Loading: Show spinner or "Loading..." text
 
 ## Layout Patterns
 
 ### Page Container
+
 ```jsx
 <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-green-50">
-  <div className="max-w-7xl mx-auto px-6 py-8">
-    {/* Page content */}
-  </div>
+  <div className="max-w-7xl mx-auto px-6 py-8">{/* Page content */}</div>
 </div>
 ```
 
 ### Two-Column Layout (Sidebar + Content)
+
 ```jsx
 <div className="flex gap-8">
-  <aside className="w-72 flex-shrink-0">
-    {/* Sidebar */}
-  </aside>
-  <main className="flex-1">
-    {/* Main content */}
-  </main>
+  <aside className="w-72 flex-shrink-0">{/* Sidebar */}</aside>
+  <main className="flex-1">{/* Main content */}</main>
 </div>
 ```
 
 ### Grid Layouts
+
 ```jsx
-{/* Stats Cards */}
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+{
+  /* Stats Cards */
+}
+;<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
   {/* 4 columns on large, 2 on medium, 1 on small */}
 </div>
 
-{/* Year Cards */}
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+{
+  /* Year Cards */
+}
+;<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
   {/* 3 columns on large, 2 on medium, 1 on small */}
 </div>
 
-{/* Side-by-Side Sections */}
-<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+{
+  /* Side-by-Side Sections */
+}
+;<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
   {/* 2 columns on large, 1 on small */}
 </div>
 ```
@@ -283,6 +318,7 @@ gap-8  → 32px  → Extra large (major sections)
 ## Transitions
 
 Standard transition for all interactive elements:
+
 ```
 transition-colors    → Color changes
 transition-all       → Multiple property changes
@@ -296,6 +332,7 @@ Duration: Default (150-200ms) is sufficient for most cases
 To maintain visual balance and avoid color fatigue, follow these rules:
 
 ### When to Use Primary (Green)
+
 - ✅ Main action buttons ("Add", "Save", "Submit")
 - ✅ Completed/success states (checkboxes, progress bars)
 - ✅ Positive indicators
@@ -303,6 +340,7 @@ To maintain visual balance and avoid color fatigue, follow these rules:
 - ❌ NOT for navigation links
 
 ### When to Use Accent (Blue)
+
 - ✅ Navigation and breadcrumb links
 - ✅ Informational badges ("CURRENT YEAR")
 - ✅ Secondary interactive elements
@@ -311,6 +349,7 @@ To maintain visual balance and avoid color fatigue, follow these rules:
 - ❌ NOT for primary action buttons
 
 ### When to Use Slate (Neutral)
+
 - ✅ Text (body, headings, labels)
 - ✅ Borders and dividers
 - ✅ Card backgrounds
@@ -318,6 +357,7 @@ To maintain visual balance and avoid color fatigue, follow these rules:
 - ✅ Default states
 
 ### Mixing Colors Effectively
+
 - **Hero elements**: Can combine multiple colors (e.g., current year card with green border + blue badge)
 - **Cards**: Use 1-2 accent colors max per card
 - **Hover states**: Match the element's purpose (blue for links, green for actions)
@@ -330,7 +370,7 @@ To maintain visual balance and avoid color fatigue, follow these rules:
 3. **Color Balance**: Don't overuse any single accent color - mix primary and accent thoughtfully
 4. **Hierarchy**: Maintain clear visual hierarchy with font sizes/weights
 5. **Spacing**: Use consistent spacing scale (multiples of 4px)
-6. **Accessibility**: 
+6. **Accessibility**:
    - Maintain color contrast ratios (WCAG AA minimum)
    - Include focus states for keyboard navigation
    - Use semantic HTML elements

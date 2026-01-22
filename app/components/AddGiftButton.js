@@ -1,35 +1,39 @@
-'use client';
+'use client'
 
-import { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 
-export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = false }) {
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export default function AddGiftButton({
+  recipientId,
+  collectionId,
+  isGiftIdea = false,
+}) {
+  const router = useRouter()
+  const [isOpen, setIsOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     price: '',
     notes: '',
     completed: false,
-  });
-  const nameInputRef = useRef(null);
+  })
+  const nameInputRef = useRef(null)
 
   const handleOpen = () => {
-    setIsOpen(true);
+    setIsOpen(true)
     setTimeout(() => {
-      nameInputRef.current?.focus();
-    }, 100);
-  };
+      nameInputRef.current?.focus()
+    }, 100)
+  }
 
   const handleCancel = () => {
-    setIsOpen(false);
-    setFormData({ name: '', price: '', notes: '', completed: false });
-  };
+    setIsOpen(false)
+    setFormData({ name: '', price: '', notes: '', completed: false })
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+    e.preventDefault()
+    setIsSubmitting(true)
 
     try {
       const res = await fetch('/api/gift', {
@@ -44,25 +48,25 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
           notes: formData.notes || null,
           isGiftIdea: isGiftIdea,
         }),
-      });
+      })
 
       if (res.ok) {
-        setFormData({ name: '', price: '', notes: '', completed: false });
-        setIsOpen(false);
-        router.refresh();
+        setFormData({ name: '', price: '', notes: '', completed: false })
+        setIsOpen(false)
+        router.refresh()
       } else {
-        alert('Failed to add gift');
+        alert('Failed to add gift')
       }
     } catch (error) {
-      alert('Error adding gift');
+      alert('Error adding gift')
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
-  const borderColor = 'border-slate-200';
-  const hoverColor = 'hover:bg-primary-50 hover:border-primary-400';
-  const buttonColor = 'text-primary-700';
+  const borderColor = 'border-slate-200'
+  const hoverColor = 'hover:bg-primary-50 hover:border-primary-400'
+  const buttonColor = 'text-primary-700'
 
   if (!isOpen) {
     return (
@@ -70,18 +74,31 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
         onClick={handleOpen}
         className={`w-full px-4 py-3 border-2 border-dashed ${borderColor} ${buttonColor} rounded-lg ${hoverColor} transition-all font-semibold flex items-center justify-center gap-2 group`}
       >
-        <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        <svg
+          className="w-5 h-5 group-hover:scale-110 transition-transform"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 4v16m8-8H4"
+          />
         </svg>
         {isGiftIdea ? 'Add Gift Idea' : 'Add Gift'}
       </button>
-    );
+    )
   }
 
   // Simplified form for gift ideas (name only)
   if (isGiftIdea) {
     return (
-      <form onSubmit={handleSubmit} className="bg-slate-50 border-2 border-slate-300 rounded-lg p-4 mb-3">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-slate-50 border-2 border-slate-300 rounded-lg p-4 mb-3"
+      >
         <div className="flex gap-3">
           <input
             ref={nameInputRef}
@@ -110,12 +127,15 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
           </button>
         </div>
       </form>
-    );
+    )
   }
 
   // Full form for gift list
   return (
-    <form onSubmit={handleSubmit} className="bg-primary-50 border-2 border-primary-300 rounded-lg p-4 mb-3">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-primary-50 border-2 border-primary-300 rounded-lg p-4 mb-3"
+    >
       <div className="space-y-3">
         {/* Name and Price Row */}
         <div className="flex gap-3">
@@ -124,7 +144,9 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
               ref={nameInputRef}
               type="text"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
               className="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
               placeholder="Gift name"
               required
@@ -138,7 +160,9 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
                 type="number"
                 step="0.01"
                 value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, price: e.target.value })
+                }
                 className="w-full pl-7 pr-3 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
                 placeholder="0.00"
                 disabled={isSubmitting}
@@ -163,7 +187,9 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
             <input
               type="checkbox"
               checked={formData.completed}
-              onChange={(e) => setFormData({ ...formData, completed: e.target.checked })}
+              onChange={(e) =>
+                setFormData({ ...formData, completed: e.target.checked })
+              }
               className="w-4 h-4 text-primary-600 rounded border-2 border-slate-300"
               disabled={isSubmitting}
             />
@@ -190,5 +216,5 @@ export default function AddGiftButton({ recipientId, collectionId, isGiftIdea = 
         </div>
       </div>
     </form>
-  );
+  )
 }

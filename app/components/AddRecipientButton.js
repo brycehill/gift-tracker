@@ -1,55 +1,55 @@
-'use client';
+'use client'
 
-import { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function AddRecipientButton() {
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter()
+  const [isOpen, setIsOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     group: 'Extended Family',
-  });
-  const inputRef = useRef(null);
+  })
+  const inputRef = useRef(null)
 
   const handleOpen = () => {
-    setIsOpen(true);
+    setIsOpen(true)
     setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-  };
+      inputRef.current?.focus()
+    }, 100)
+  }
 
   const handleCancel = () => {
-    setIsOpen(false);
-    setFormData({ name: '', group: 'Extended Family' });
-  };
+    setIsOpen(false)
+    setFormData({ name: '', group: 'Extended Family' })
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+    e.preventDefault()
+    setIsSubmitting(true)
 
     try {
       const res = await fetch('/api/recipient', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
-      });
+      })
 
       if (res.ok) {
-        setFormData({ name: '', group: 'Extended Family' });
-        setIsOpen(false);
-        router.refresh();
+        setFormData({ name: '', group: 'Extended Family' })
+        setIsOpen(false)
+        router.refresh()
       } else {
-        const error = await res.json();
-        alert(error.error || 'Failed to add recipient');
+        const error = await res.json()
+        alert(error.error || 'Failed to add recipient')
       }
     } catch (error) {
-      alert('Error adding recipient');
+      alert('Error adding recipient')
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   if (!isOpen) {
     return (
@@ -57,16 +57,29 @@ export default function AddRecipientButton() {
         onClick={handleOpen}
         className="w-full px-4 py-2 border-2 border-dashed border-slate-300 text-primary-700 rounded-lg hover:bg-primary-50 hover:border-primary-400 transition-all font-semibold text-sm flex items-center justify-center gap-2 group"
       >
-        <svg className="w-4 h-4 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+        <svg
+          className="w-4 h-4 group-hover:scale-110 transition-transform"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 4v16m8-8H4"
+          />
         </svg>
         Add Recipient
       </button>
-    );
+    )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-primary-50 border-2 border-primary-300 rounded-lg p-3">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-primary-50 border-2 border-primary-300 rounded-lg p-3"
+    >
       <input
         ref={inputRef}
         type="text"
@@ -104,5 +117,5 @@ export default function AddRecipientButton() {
         </button>
       </div>
     </form>
-  );
+  )
 }

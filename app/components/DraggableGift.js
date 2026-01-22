@@ -1,20 +1,20 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import Gift from './Gift';
+import { useState } from 'react'
+import Gift from './Gift'
 
 export default function DraggableGift({ gift, onMoveToGiftList }) {
-  const [isDragging, setIsDragging] = useState(false);
+  const [isDragging, setIsDragging] = useState(false)
 
   const handleDragStart = (e) => {
-    setIsDragging(true);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('giftId', gift.id.toString());
-  };
+    setIsDragging(true)
+    e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('giftId', gift.id.toString())
+  }
 
   const handleDragEnd = () => {
-    setIsDragging(false);
-  };
+    setIsDragging(false)
+  }
 
   return (
     <div
@@ -25,5 +25,5 @@ export default function DraggableGift({ gift, onMoveToGiftList }) {
     >
       <Gift {...gift} simplified />
     </div>
-  );
+  )
 }

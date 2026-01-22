@@ -9,8 +9,9 @@ export default function Button({
       'bg-primary-600 hover:bg-primary-700 text-white shadow-md hover:shadow-lg',
     secondary: 'bg-slate-200 hover:bg-slate-300 text-slate-700',
     danger: 'bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg',
-    ghost: 'bg-transparent hover:bg-slate-100 text-slate-700 border-2 border-slate-200',
-  };
+    ghost:
+      'bg-transparent hover:bg-slate-100 text-slate-700 border-2 border-slate-200',
+  }
 
   return (
     <button
@@ -19,5 +20,5 @@ export default function Button({
     >
       {children}
     </button>
-  );
+  )
 }

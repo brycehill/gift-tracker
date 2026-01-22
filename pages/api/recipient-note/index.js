@@ -1,10 +1,10 @@
-import prisma from '../../../lib/prisma';
+import prisma from '../../../lib/prisma'
 
 export default async function handle(req, res) {
   if (req.method === 'POST') {
     try {
-      const { recipientId, collectionId, content } = req.body;
-      
+      const { recipientId, collectionId, content } = req.body
+
       // Upsert (create or update) the note
       const result = await prisma.recipientNote.upsert({
         where: {
@@ -22,11 +22,11 @@ export default async function handle(req, res) {
           collectionId,
           content,
         },
-      });
-      
-      return res.json(result);
+      })
+
+      return res.json(result)
     } catch (error) {
-      return res.status(500).json({ error: error.message });
+      return res.status(500).json({ error: error.message })
     }
   }
 }

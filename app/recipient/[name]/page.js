@@ -1,49 +1,51 @@
-'use client';
+'use client'
 
-import { useState, useEffect, use } from 'react';
-import Link from 'next/link';
-import Gift from '../../components/Gift';
+import { useState, useEffect, use } from 'react'
+import Link from 'next/link'
+import Gift from '../../components/Gift'
 
 export default function RecipientOverviewPage({ params }) {
-  const { name: recipientName } = use(params);
-  const [recipient, setRecipient] = useState(null);
-  const [yearStats, setYearStats] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [collapsedYears, setCollapsedYears] = useState({});
-  
+  const { name: recipientName } = use(params)
+  const [recipient, setRecipient] = useState(null)
+  const [yearStats, setYearStats] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [collapsedYears, setCollapsedYears] = useState({})
+
   const toggleYear = (yearName) => {
-    setCollapsedYears(prev => ({
+    setCollapsedYears((prev) => ({
       ...prev,
-      [yearName]: !prev[yearName]
-    }));
-  };
+      [yearName]: !prev[yearName],
+    }))
+  }
 
   useEffect(() => {
     async function loadRecipient() {
-      const decodedRecipientName = decodeURIComponent(recipientName);
-      
-      const res = await fetch(`/api/recipient/overview/${encodeURIComponent(recipientName)}`);
+      const decodedRecipientName = decodeURIComponent(recipientName)
+
+      const res = await fetch(
+        `/api/recipient/overview/${encodeURIComponent(recipientName)}`,
+      )
       if (!res.ok) {
-        setLoading(false);
-        return;
+        setLoading(false)
+        return
       }
-      
-      const data = await res.json();
-      setRecipient(data.recipient);
-      setYearStats(data.yearStats);
-      
+
+      const data = await res.json()
+      setRecipient(data.recipient)
+      setYearStats(data.yearStats)
+
       // Collapse all years by default
-      const initialCollapsed = {};
-      data.yearStats.forEach(year => {
-        initialCollapsed[year.name] = true;
-      });
-      setCollapsedYears(initialCollapsed);
-      
-      setLoading(false);
+      const initialCollapsed = {}
+      data.yearStats.forEach((year) => {
+        initialCollapsed[year.name] = true
+      })
+      setCollapsedYears(initialCollapsed)
+
+      setLoading(false)
     }
-    
-    loadRecipient();
-  }, [recipientName]);
+
+    loadRecipient()
+  }, [recipientName])
 
   if (loading) {
     return (
@@ -54,7 +56,7 @@ export default function RecipientOverviewPage({ params }) {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
   if (!recipient) {
@@ -66,23 +68,36 @@ export default function RecipientOverviewPage({ params }) {
           </div>
         </div>
       </div>
-    );
+    )
   }
 
-  const totalGifts = yearStats.reduce((sum, year) => sum + year.gifts.length, 0);
-  const completedGifts = yearStats.reduce((sum, year) => sum + year.completed, 0);
-  const totalSpent = yearStats.reduce((sum, year) => sum + year.total, 0);
+  const totalGifts = yearStats.reduce((sum, year) => sum + year.gifts.length, 0)
+  const completedGifts = yearStats.reduce(
+    (sum, year) => sum + year.completed,
+    0,
+  )
+  const totalSpent = yearStats.reduce((sum, year) => sum + year.total, 0)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-green-50">
       <div className="max-w-6xl mx-auto px-6 py-8">
         {/* Back Link */}
-        <Link 
+        <Link
           href="/"
           className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors mb-6 group"
         >
-          <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          <svg
+            className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
           Back to Home
         </Link>
@@ -91,7 +106,9 @@ export default function RecipientOverviewPage({ params }) {
         <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-8 mb-6">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h1 className="text-4xl font-bold text-slate-800 mb-2">{recipient.name}</h1>
+              <h1 className="text-4xl font-bold text-slate-800 mb-2">
+                {recipient.name}
+              </h1>
               <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-slate-100 text-slate-700 border border-slate-300">
                 {recipient.group || 'Extended Family'}
               </span>
@@ -106,11 +123,15 @@ export default function RecipientOverviewPage({ params }) {
             </div>
             <div className="bg-accent-50 rounded-lg p-4 border border-accent-200">
               <p className="text-sm text-slate-600 mb-1">Completed</p>
-              <p className="text-3xl font-bold text-slate-800">{completedGifts}</p>
+              <p className="text-3xl font-bold text-slate-800">
+                {completedGifts}
+              </p>
             </div>
             <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
               <p className="text-sm text-slate-600 mb-1">Total Spent</p>
-              <p className="text-3xl font-bold text-slate-800">${totalSpent.toFixed(2)}</p>
+              <p className="text-3xl font-bold text-slate-800">
+                ${totalSpent.toFixed(2)}
+              </p>
             </div>
           </div>
         </div>
@@ -119,30 +140,44 @@ export default function RecipientOverviewPage({ params }) {
         {yearStats.length === 0 ? (
           <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-red-200 p-12 text-center">
             <div className="text-6xl mb-4">🎁</div>
-            <h3 className="text-xl font-semibold text-slate-800 mb-2">No gifts yet</h3>
-            <p className="text-slate-600">Start adding gifts for {recipient.name}</p>
+            <h3 className="text-xl font-semibold text-slate-800 mb-2">
+              No gifts yet
+            </h3>
+            <p className="text-slate-600">
+              Start adding gifts for {recipient.name}
+            </p>
           </div>
         ) : (
           <div className="space-y-6">
             {yearStats.map((yearData) => {
-              const isCollapsed = collapsedYears[yearData.name];
+              const isCollapsed = collapsedYears[yearData.name]
               return (
-                <div key={yearData.name} className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 overflow-hidden">
+                <div
+                  key={yearData.name}
+                  className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 overflow-hidden"
+                >
                   <button
                     onClick={() => toggleYear(yearData.name)}
                     className="w-full p-6 hover:bg-slate-50 transition-colors"
                   >
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-3">
-                        <svg 
+                        <svg
                           className={`w-5 h-5 text-slate-600 transition-transform ${isCollapsed ? 'rotate-0' : 'rotate-90'}`}
-                          fill="none" 
-                          stroke="currentColor" 
+                          fill="none"
+                          stroke="currentColor"
                           viewBox="0 0 24 24"
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                          />
                         </svg>
-                        <h2 className="text-2xl font-bold text-slate-800">{yearData.name}</h2>
+                        <h2 className="text-2xl font-bold text-slate-800">
+                          {yearData.name}
+                        </h2>
                         <Link
                           href={`/year/${yearData.name}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
                           className="text-sm text-accent-600 hover:text-accent-700 underline"
@@ -153,7 +188,8 @@ export default function RecipientOverviewPage({ params }) {
                       </div>
                       <div className="flex items-center gap-4 text-sm">
                         <span className="text-slate-600">
-                          {yearData.completed} / {yearData.gifts.length} completed
+                          {yearData.completed} / {yearData.gifts.length}{' '}
+                          completed
                         </span>
                         <span className="font-bold text-slate-800">
                           ${yearData.total.toFixed(2)}
@@ -161,7 +197,7 @@ export default function RecipientOverviewPage({ params }) {
                       </div>
                     </div>
                   </button>
-                  
+
                   {!isCollapsed && (
                     <div className="px-6 pb-6 space-y-3 border-t border-slate-200 pt-4">
                       {yearData.gifts.map((gift) => (
@@ -170,11 +206,11 @@ export default function RecipientOverviewPage({ params }) {
                     </div>
                   )}
                 </div>
-              );
+              )
             })}
           </div>
         )}
       </div>
     </div>
-  );
+  )
 }

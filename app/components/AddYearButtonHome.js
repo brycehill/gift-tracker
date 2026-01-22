@@ -1,68 +1,78 @@
-'use client';
+'use client'
 
-import { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function AddYearButtonHome() {
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [yearName, setYearName] = useState('');
-  const inputRef = useRef(null);
+  const router = useRouter()
+  const [isOpen, setIsOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [yearName, setYearName] = useState('')
+  const inputRef = useRef(null)
 
   const handleOpen = () => {
-    setIsOpen(true);
+    setIsOpen(true)
     setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-  };
+      inputRef.current?.focus()
+    }, 100)
+  }
 
   const handleCancel = () => {
-    setIsOpen(false);
-    setYearName('');
-  };
+    setIsOpen(false)
+    setYearName('')
+  }
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+    e.preventDefault()
+    setIsSubmitting(true)
 
     try {
       const res = await fetch('/api/year', {
         method: 'POST',
         body: JSON.stringify({ name: yearName }),
-      });
+      })
 
       if (res.ok) {
-        setYearName('');
-        setIsOpen(false);
-        router.refresh();
+        setYearName('')
+        setIsOpen(false)
+        router.refresh()
       } else {
-        const error = await res.json();
-        alert(error.error || 'Failed to add year');
+        const error = await res.json()
+        alert(error.error || 'Failed to add year')
       }
     } catch (error) {
-      alert('Error adding year');
+      alert('Error adding year')
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   if (!isOpen) {
     return (
-      <div 
+      <div
         onClick={handleOpen}
         className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-dashed border-green-300 hover:border-green-400 p-6 cursor-pointer transition-all hover:shadow-lg group h-full flex items-center"
       >
         <div className="flex flex-col items-center justify-center text-center w-full">
           <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4 group-hover:bg-green-200 transition-colors">
-            <svg className="w-8 h-8 text-green-700 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            <svg
+              className="w-8 h-8 text-green-700 group-hover:scale-110 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 4v16m8-8H4"
+              />
             </svg>
           </div>
           <h3 className="text-xl font-semibold text-slate-800">Add New Year</h3>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -102,5 +112,5 @@ export default function AddYearButtonHome() {
         </div>
       </form>
     </div>
-  );
+  )
 }
