@@ -7,30 +7,47 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 model Gift {
-  id           Int        @id @default(autoincrement())
+  id           Int         @id @default(autoincrement())
   name         String
-  completed    Boolean    @default(false)
-  price        Decimal?    @db.Money @default(0)
+  completed    Boolean     @default(false)
+  price        Decimal?    @default(0)
   notes        String?
-  recipient    Recipient  @relation(fields: [recipientId], references: [id])
+  isGiftIdea   Boolean     @default(false)
+  recipient    Recipient   @relation(fields: [recipientId], references: [id])
   recipientId  Int        
-  collection   Collection @relation(fields: [collectionId], references: [id])
-  collectionId Int        
+  collection   Collection? @relation(fields: [collectionId], references: [id])
+  collectionId Int?        
 }
 
 model Collection {
   id    Int    @id @default(autoincrement())
   gifts Gift[]
+  notes RecipientNote[]
   name  String
 }
 
 model Recipient {
-  id   Int    @id @default(autoincrement())
-  name String
+  id    Int    @id @default(autoincrement())
+  name  String
+  group String @default("Extended Family")
   gifts Gift[]
+  notes RecipientNote[]
+}
+
+model RecipientNote {
+  id           Int        @id @default(autoincrement())
+  content      String
+  recipient    Recipient  @relation(fields: [recipientId], references: [id])
+  recipientId  Int
+  collection   Collection @relation(fields: [collectionId], references: [id])
+  collectionId Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  
+  @@unique([recipientId, collectionId])
 }

@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "Gift" ALTER COLUMN "notes" DROP NOT NULL;

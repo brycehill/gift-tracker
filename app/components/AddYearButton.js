@@ -1,4 +1,5 @@
 'use client';
+
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -17,14 +18,12 @@ export default function AddYearButton() {
     await res.json();
 
     startTransition(() => {
-      // Refresh the current route and fetch new data from the server without
-      // losing client-side browser or React state.
       router.refresh();
     });
   };
 
   return (
-    <button className="p-2" onClick={handleClick}>
+    <button disabled={isPending} className="p-2" onClick={handleClick}>
       +
     </button>
   );

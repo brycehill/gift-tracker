@@ -26,7 +26,14 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # local env files
+.env
 .env*.local
+
+# database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
 
 # vercel
 .vercel

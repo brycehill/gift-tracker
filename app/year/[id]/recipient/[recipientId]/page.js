@@ -1,41 +1,129 @@
 import prisma from '../../../../../lib/prisma';
+import Link from 'next/link';
+import RecipientClient from './RecipientClient';
 
-export default async function Home({ params }) {
-  const { recipientId } = params;
+export default async function RecipientPage({ params }) {
+  const { recipientId: recipientName, id: yearName } = params;
+  
+  // Decode the recipient name from the URL
+  const decodedRecipientName = decodeURIComponent(recipientName);
+  
+  // Find the collection by name to get its ID
+  const collection = await prisma.collection.findFirst({
+    where: { name: yearName },
+  });
+
+  if (!collection) {
+    return (
+      <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-red-200 p-8 text-center">
+        <p className="text-slate-600">Year not found</p>
+      </div>
+    );
+  }
+
+  // Find the recipient by name (case-insensitive)
+  const allRecipients = await prisma.recipient.findMany();
+  const recipient = allRecipients.find(
+    r => r.name.toLowerCase() === decodedRecipientName.toLowerCase()
+  );
+
+  if (!recipient) {
+    return (
+      <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-red-200 p-8 text-center">
+        <p className="text-slate-600">Recipient not found</p>
+      </div>
+    );
+  }
+
+  // Get gifts (not gift ideas)
   const gifts = await prisma.gift.findMany({
     where: {
-      recipientId: Number(recipientId),
-      collectionId: Number(params.id),
+      recipientId: recipient.id,
+      collectionId: collection.id,
+      isGiftIdea: false,
+    },
+    orderBy: {
+      id: 'desc',
     },
   });
 
-  const noGifts = !gifts.length;
+  // Get gift ideas (global, not tied to year)
+  const giftIdeas = await prisma.gift.findMany({
+    where: {
+      recipientId: recipient.id,
+      isGiftIdea: true,
+    },
+    orderBy: {
+      id: 'desc',
+    },
+  });
 
-  const total = gifts.reduce((total, { price }) => total + Number(price), 0);
+  // Get note for this recipient/year
+  const note = await prisma.recipientNote.findUnique({
+    where: {
+      recipientId_collectionId: {
+        recipientId: recipient.id,
+        collectionId: collection.id,
+      },
+    },
+  });
 
-  return noGifts ? (
-    <span className="text-sm">(no gifts)</span>
-  ) : (
-    <>
-      <ul className="flex-1">
-        {gifts.map((gift) => (
-          <li key={gift.id} className="grid grid-cols-3 gap-4">
-            <span className="hover:border-neutral-200 border-transparent border divide-y px-1 py-2 rounded mb-1">
-              {gift.name}
-            </span>{' '}
-            <span className="hover:border-neutral-200 border-transparent border divide-y px-1 py-2 rounded mb-1">
-              ${gift.price}.00
-            </span>
-            <span className="hidden hover:block cursor">
-              <span>edit</span> <span>(X)</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <hr className="my-2" />
-      <div className="grid grid-cols-2 gap-4 text-l font-semibold">
-        Total: <span>${total}</span>
+  // Calculate stats
+  const total = gifts.reduce((sum, { price }) => sum + Number(price || 0), 0);
+  const completed = gifts.filter(g => g.completed).length;
+
+  return (
+    <div className="space-y-6">
+      {/* Breadcrumb */}
+      <Link 
+        href={`/year/${yearName}`}
+        className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors group"
+      >
+        <svg className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to {yearName} Dashboard
+      </Link>
+      {/* Header */}
+      <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-3xl font-bold text-slate-800">
+            {recipient.name}
+          </h2>
+          <Link
+            href={`/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
+            className="text-sm text-accent-600 hover:text-accent-700 underline flex items-center gap-1"
+          >
+            View all years
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </Link>
+        </div>
+        <div className="flex items-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <span className="text-slate-600">Total:</span>
+            <span className="font-semibold text-slate-800">{gifts.length} gifts</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-600">Completed:</span>
+            <span className="font-semibold text-slate-800">{completed}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-600">Total Amount:</span>
+            <span className="font-bold text-slate-800">${total.toFixed(2)}</span>
+          </div>
+        </div>
       </div>
-    </>
+
+      {/* Three sections: Gift List, Gift Ideas, Notes */}
+      <RecipientClient 
+        recipient={recipient}
+        collection={collection}
+        initialGifts={gifts}
+        initialGiftIdeas={giftIdeas}
+        initialNote={note}
+      />
+    </div>
   );
 }
