@@ -3,7 +3,7 @@ import Link from 'next/link';
 import RecipientClient from './RecipientClient';
 
 export default async function RecipientPage({ params }) {
-  const { recipientId: recipientName, id: yearName } = params;
+  const { recipientId: recipientName, id: yearName } = await params;
   
   // Decode the recipient name from the URL
   const decodedRecipientName = decodeURIComponent(recipientName);
@@ -72,6 +72,17 @@ export default async function RecipientPage({ params }) {
   const total = gifts.reduce((sum, { price }) => sum + Number(price || 0), 0);
   const completed = gifts.filter(g => g.completed).length;
 
+  // Convert Decimal to number for Client Components
+  const serializedGifts = gifts.map(gift => ({
+    ...gift,
+    price: Number(gift.price || 0)
+  }));
+  
+  const serializedGiftIdeas = giftIdeas.map(gift => ({
+    ...gift,
+    price: Number(gift.price || 0)
+  }));
+
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
@@ -120,8 +131,8 @@ export default async function RecipientPage({ params }) {
       <RecipientClient 
         recipient={recipient}
         collection={collection}
-        initialGifts={gifts}
-        initialGiftIdeas={giftIdeas}
+        initialGifts={serializedGifts}
+        initialGiftIdeas={serializedGiftIdeas}
         initialNote={note}
       />
     </div>

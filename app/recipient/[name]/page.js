@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import Gift from '../../components/Gift';
 
 export default function RecipientOverviewPage({ params }) {
+  const { name: recipientName } = use(params);
   const [recipient, setRecipient] = useState(null);
   const [yearStats, setYearStats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,7 +20,6 @@ export default function RecipientOverviewPage({ params }) {
 
   useEffect(() => {
     async function loadRecipient() {
-      const { name: recipientName } = params;
       const decodedRecipientName = decodeURIComponent(recipientName);
       
       const res = await fetch(`/api/recipient/overview/${encodeURIComponent(recipientName)}`);
@@ -43,7 +43,7 @@ export default function RecipientOverviewPage({ params }) {
     }
     
     loadRecipient();
-  }, [params]);
+  }, [recipientName]);
 
   if (loading) {
     return (

@@ -2,7 +2,7 @@ import prisma from '../../../lib/prisma';
 import Link from 'next/link';
 
 export default async function YearDashboard({ params }) {
-  const { id: yearName } = params;
+  const { id: yearName } = await params;
   
   // Find the collection by name to get its ID
   const collection = await prisma.collection.findFirst({

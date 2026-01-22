@@ -34,7 +34,7 @@ const getCollectionData = async (yearName) => {
 };
 
 export default async function YearLayout({ children, params }) {
-  const { id } = params;
+  const { id } = await params;
   const { collectionName, recipients } = await getCollectionData(id);
 
   return (
