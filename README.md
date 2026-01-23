@@ -1,34 +1,106 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🎁 Gift Tracker
 
-## Getting Started
+A beautiful, modern web app to organize your holiday gift shopping! Keep track of gifts for friends and family, manage budgets, brainstorm gift ideas, and never lose track of what you've bought.
 
-First, run the development server:
+## ✨ Features
 
+- **📅 Yearly Collections**: Organize gifts by year to see your shopping history
+- **👥 Recipient Management**: Keep track of all your gift recipients with custom groups (Kids, Extended Family, etc.)
+- **💡 Gift Ideas**: Maintain a running list of gift ideas for each person that carries over year-to-year
+- **✅ Gift Lists**: Track what you've bought, mark items as completed, and add prices to stay on budget
+- **💰 Budget Tracking**: See total spending per recipient and per year at a glance
+- **📝 Notes**: Add personal notes for each recipient to remember important details
+- **🎨 Beautiful UI**: Clean, modern interface with a festive touch
+- **🖱️ Drag & Drop**: Easily move gift ideas into your active gift list
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js v24.13.0 (or use `nvm` to switch: `nvm use`)
+- npm or yarn
+
+### Installation
+
+1. **Clone the repository**
 ```bash
-npm run dev
-# or
-yarn dev
+git clone https://github.com/YOUR_USERNAME/gift-tracker.git
+cd gift-tracker
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Install dependencies**
+```bash
+npm install
+```
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+3. **Create your environment file**
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+Create a `.env` file in the project root:
+```bash
+echo 'DATABASE_URL="file:./dev.db"' > .env
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Or manually create `.env` with this content:
+```
+DATABASE_URL="file:./dev.db"
+```
 
-## Learn More
+4. **Set up the database**
+```bash
+# Generate Prisma Client
+npx prisma generate
 
-To learn more about Next.js, take a look at the following resources:
+# Run migrations to create the database
+npx prisma migrate deploy
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. **Run the development server**
+```bash
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+6. **Open your browser**
 
-## Deploy on Vercel
+Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! 🎉
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### First Time Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+1. Click on **Admin** in the navigation
+2. Add your first year (e.g., "2026")
+3. Add recipients and assign them to groups
+4. Start adding gift ideas and gifts!
+
+## 🛠️ Tech Stack
+
+- **Next.js 16** - React framework with App Router
+- **React 19** - UI library
+- **Tailwind CSS 4** - Styling
+- **Prisma 6** - Database ORM
+- **SQLite** - Lightweight database (perfect for local use)
+
+## 📝 Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run format` - Format code with Prettier
+
+## 🔒 Privacy
+
+Your gift data is stored locally in a SQLite database (`prisma/dev.db`) that is **not** committed to git. Your personal shopping lists stay private on your machine!
+
+## 💡 Tips
+
+- Use the **Gift Ideas** section to keep a running wishlist for each person throughout the year
+- Drag and drop items from Gift Ideas into your Gift List when you're ready to buy
+- Set a group for each recipient to organize your dashboard
+- Use the recipient overview page to see someone's gift history across all years
+
+## 🎨 Customization
+
+The app uses a modern green/indigo color scheme that you can customize in `styles/globals.css` under the `@theme` directive.
+
+---
+
+Made with ❤️ for staying organized during the holidays!
