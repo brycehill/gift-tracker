@@ -36,12 +36,10 @@ export default async function Home() {
       totalGifts > 0 ? Math.round((completedGifts / totalGifts) * 100) : 0
 
     const isCurrentYear = collection.name === currentYear
-    const isPastYear = parseInt(collection.name) < parseInt(currentYear)
 
     return {
       ...collection,
       isCurrentYear,
-      isPastYear,
       stats: {
         totalGifts,
         completedGifts,
@@ -215,110 +213,61 @@ export default async function Home() {
               <h3 className="text-2xl font-bold text-slate-700 mb-4 flex items-center gap-2">
                 <span>📚</span> Past Years
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* One compact row per year: gifts + total spent */}
+              <div className="bg-white/90 backdrop-blur rounded-2xl shadow-md border-2 border-slate-200 divide-y divide-slate-200 overflow-hidden">
                 {collectionsWithStats
                   .filter((c) => !c.isCurrentYear)
                   .map((c) => {
-                    const cardClasses = c.isPastYear
-                      ? 'bg-white/60 border-slate-200 opacity-70 hover:opacity-100'
-                      : 'bg-white/90 border-red-200'
-
+                    const { totalGifts, completedGifts } = c.stats
+                    const unfinished =
+                      totalGifts > 0 && completedGifts < totalGifts
                     return (
                       <Link
                         key={c.id}
                         href={`year/${c.name}`}
-                        className="group block"
+                        className="group flex items-center gap-3 sm:gap-6 px-4 sm:px-6 py-3 sm:py-4 hover:bg-primary-50 transition-colors"
                       >
-                        <div
-                          className={`backdrop-blur rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 border-2 hover:border-green-400 hover:-translate-y-2 relative overflow-hidden ${cardClasses}`}
-                        >
-                          {/* Year Title */}
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-2">
-                              <span className="text-2xl">🎁</span>
-                              <h2 className="text-3xl font-bold text-slate-800 group-hover:text-green-700 transition-colors">
-                                {c.name}
-                              </h2>
-                            </div>
-                            <svg
-                              className="w-6 h-6 text-slate-400 group-hover:text-primary-600 group-hover:translate-x-1 transition-all"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M9 5l7 7-7 7"
-                              />
-                            </svg>
-                          </div>
-
-                          {/* Stats */}
-                          {c.stats.totalGifts > 0 ? (
-                            <div className="space-y-3">
-                              <div className="flex justify-between items-center py-2 px-3 bg-red-50 rounded-lg">
-                                <span className="text-sm text-red-800 font-medium">
-                                  🎁 Total Gifts
+                        <span className="text-xl sm:text-2xl font-bold text-slate-800 group-hover:text-green-700 transition-colors w-14 sm:w-20 flex-shrink-0">
+                          {c.name}
+                        </span>
+                        <span className="flex-1 min-w-0 text-sm sm:text-base text-slate-600">
+                          {totalGifts > 0 ? (
+                            <>
+                              <span className="font-semibold text-slate-800">
+                                {totalGifts}
+                              </span>{' '}
+                              {totalGifts === 1 ? 'gift' : 'gifts'}
+                              {unfinished && (
+                                <span className="block sm:inline text-xs sm:text-sm text-slate-500 sm:ml-2">
+                                  {completedGifts} of {totalGifts} bought
                                 </span>
-                                <span className="font-bold text-red-900">
-                                  {c.stats.totalGifts}
-                                </span>
-                              </div>
-
-                              <div className="flex justify-between items-center py-2 px-3 bg-primary-50 rounded-lg">
-                                <span className="text-sm text-slate-600 font-medium">
-                                  ✅ Completed
-                                </span>
-                                <span className="font-bold text-slate-800">
-                                  {c.stats.completedGifts} /{' '}
-                                  {c.stats.totalGifts}
-                                </span>
-                              </div>
-
-                              <div className="flex justify-between items-center py-2 px-3 bg-amber-50 rounded-lg">
-                                <span className="text-sm text-amber-800 font-medium">
-                                  💰 Spent
-                                </span>
-                                <span className="text-right">
-                                  <SpentOfPlanned
-                                    spent={c.stats.spent}
-                                    planned={c.stats.planned}
-                                    className="font-bold text-amber-900"
-                                    subClassName="text-xs font-medium text-amber-700"
-                                  />
-                                </span>
-                              </div>
-
-                              {/* Progress Bar */}
-                              <div className="pt-2">
-                                <div className="flex justify-between items-center mb-2">
-                                  <span className="text-xs text-slate-600 font-medium">
-                                    Shopping Progress
-                                  </span>
-                                  <span className="text-sm font-semibold text-slate-700">
-                                    {c.stats.completionRate}%
-                                  </span>
-                                </div>
-                                <div className="w-full bg-slate-200 rounded-full h-3 shadow-inner">
-                                  <div
-                                    className="bg-primary-600 h-3 rounded-full transition-all shadow-sm"
-                                    style={{
-                                      width: `${c.stats.completionRate}%`,
-                                    }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
+                              )}
+                            </>
                           ) : (
-                            <div className="text-center py-8 bg-slate-50 rounded-lg">
-                              <p className="text-slate-500 text-sm">
-                                🎄 No gifts yet - start shopping!
-                              </p>
-                            </div>
+                            <span className="text-slate-400">No gifts yet</span>
                           )}
-                        </div>
+                        </span>
+                        <span className="text-right">
+                          <SpentOfPlanned
+                            spent={c.stats.spent}
+                            planned={c.stats.planned}
+                            className="font-bold text-slate-800 text-sm sm:text-base tabular-nums"
+                          />
+                        </span>
+                        <svg
+                          className="w-5 h-5 flex-shrink-0 text-slate-400 group-hover:text-primary-600 group-hover:translate-x-0.5 transition-all"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                          />
+                        </svg>
                       </Link>
                     )
                   })}

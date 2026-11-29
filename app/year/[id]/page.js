@@ -1,7 +1,6 @@
 import prisma from '../../../lib/prisma'
 import Link from 'next/link'
-import { RECIPIENT_GROUPS, groupOf } from '../../../lib/groups'
-import { moneyTotals } from '../../../lib/money'
+import { formatMoney, moneyTotals } from '../../../lib/money'
 import SpentOfPlanned from '../../components/SpentOfPlanned'
 
 export default async function YearDashboard({ params }) {
@@ -44,7 +43,6 @@ export default async function YearDashboard({ params }) {
     if (!acc[recipientName]) {
       acc[recipientName] = {
         name: recipientName,
-        group: groupOf(gift.recipient),
         gifts: [],
         total: 0,
         spent: 0,
@@ -60,13 +58,20 @@ export default async function YearDashboard({ params }) {
     return acc
   }, {})
 
-  const allRecipientStats = Object.values(giftsByRecipient).sort(
-    (a, b) => b.total - a.total,
-  )
-  const statsByGroup = RECIPIENT_GROUPS.map((group) => ({
-    group,
-    recipients: allRecipientStats.filter((r) => r.group === group),
-  })).filter(({ recipients }) => recipients.length > 0)
+  const allRecipientStats = Object.values(giftsByRecipient).map((r) => ({
+    ...r,
+    left: r.gifts.length - r.completed,
+    toGo: r.total - r.spent,
+  }))
+  // Most left to buy first (by gift count, then money still to spend)
+  const stillToBuy = allRecipientStats
+    .filter((r) => r.left > 0)
+    .sort((a, b) => b.left - a.left || b.toGo - a.toGo)
+  const allBought = allRecipientStats
+    .filter((r) => r.left === 0)
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const recipientHref = (name) =>
+    `/year/${yearName}/recipient/${encodeURIComponent(name.toLowerCase())}`
 
   return (
     <div className="space-y-6">
@@ -151,49 +156,64 @@ export default async function YearDashboard({ params }) {
       {allRecipientStats.length > 0 ? (
         <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4">
-            Breakdown by Recipient
+            Left to buy
           </h3>
 
-          {/* One section per recipient group */}
-          {statsByGroup.map(({ group, recipients }, i) => (
-            <div
-              key={group}
-              className={i < statsByGroup.length - 1 ? 'mb-6' : ''}
-            >
-              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 px-2">
-                {group}
+          {stillToBuy.length === 0 ? (
+            <p className="text-sm text-slate-600 mb-4">
+              🎉 Everything on the list is bought!
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {stillToBuy.map((r) => (
+                <Link
+                  key={r.name}
+                  href={recipientHref(r.name)}
+                  className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50 hover:bg-accent-50 rounded-lg border border-slate-200 hover:border-accent-300 transition-all group"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-800 group-hover:text-accent-700 truncate">
+                      {r.name}
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      <span className="font-semibold text-slate-800">
+                        {r.left}
+                      </span>{' '}
+                      of {r.gifts.length} left
+                    </p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="font-bold text-slate-800 tabular-nums">
+                      {formatMoney(r.toGo)}
+                    </p>
+                    <p className="text-xs text-slate-500">to go</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {allBought.length > 0 && (
+            <div className="mt-6">
+              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 px-1">
+                All bought ✓
               </h4>
-              <div className="space-y-3">
-                {recipients.map((recipient) => (
+              <div className="flex flex-wrap gap-2">
+                {allBought.map((r) => (
                   <Link
-                    key={recipient.name}
-                    href={`/year/${yearName}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
-                    className="block p-4 bg-slate-50 hover:bg-accent-50 rounded-lg border border-slate-200 hover:border-accent-300 transition-all group"
+                    key={r.name}
+                    href={recipientHref(r.name)}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-primary-50 border border-primary-200 text-sm text-primary-800 hover:bg-primary-100 transition-colors"
                   >
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-semibold text-slate-800 group-hover:text-accent-700">
-                          {recipient.name}
-                        </p>
-                        <p className="text-sm text-slate-600">
-                          {recipient.gifts.length}{' '}
-                          {recipient.gifts.length === 1 ? 'gift' : 'gifts'} ·{' '}
-                          {recipient.completed} completed
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <SpentOfPlanned
-                          spent={recipient.spent}
-                          planned={recipient.total}
-                          className="font-bold text-slate-800"
-                        />
-                      </div>
-                    </div>
+                    <span className="font-medium">{r.name}</span>
+                    <span className="text-primary-700 tabular-nums">
+                      {formatMoney(r.spent)}
+                    </span>
                   </Link>
                 ))}
               </div>
             </div>
-          ))}
+          )}
         </div>
       ) : (
         <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-red-200 p-12 text-center">

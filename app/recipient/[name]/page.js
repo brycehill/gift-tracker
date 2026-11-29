@@ -33,13 +33,18 @@ export default function RecipientOverviewPage({ params }) {
       }
 
       const data = await res.json()
+      // Newest year first (the API groups by year into an object, and JS
+      // orders numeric-looking keys ascending, so sort explicitly)
+      const years = [...data.yearStats].sort((a, b) =>
+        b.name.localeCompare(a.name, undefined, { numeric: true }),
+      )
       setRecipient(data.recipient)
-      setYearStats(data.yearStats)
+      setYearStats(years)
 
-      // Collapse all years by default
+      // Open the most recent year; collapse the rest
       const initialCollapsed = {}
-      data.yearStats.forEach((year) => {
-        initialCollapsed[year.name] = true
+      years.forEach((year, i) => {
+        initialCollapsed[year.name] = i !== 0
       })
       setCollapsedYears(initialCollapsed)
 

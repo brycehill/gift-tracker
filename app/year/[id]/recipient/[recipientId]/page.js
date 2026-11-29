@@ -1,6 +1,7 @@
 import prisma from '../../../../../lib/prisma'
 import Link from 'next/link'
 import RecipientClient from './RecipientClient'
+import RecipientNameEditor from '../../../../components/RecipientNameEditor'
 import SpentOfPlanned from '../../../../components/SpentOfPlanned'
 import { moneyTotals } from '../../../../../lib/money'
 
@@ -110,12 +111,14 @@ export default async function RecipientPage({ params }) {
       {/* Header */}
       <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">
-            {recipient.name}
-          </h2>
+          <RecipientNameEditor
+            id={recipient.id}
+            name={recipient.name}
+            yearName={yearName}
+          />
           <Link
             href={`/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
-            className="text-sm text-accent-600 hover:text-accent-700 underline flex items-center gap-1"
+            className="flex-shrink-0 text-sm text-accent-600 hover:text-accent-700 underline flex items-center gap-1"
           >
             View all years
             <svg

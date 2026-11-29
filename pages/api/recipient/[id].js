@@ -1,4 +1,8 @@
 import prisma from '../../../lib/prisma'
+import {
+  findRecipientWithSameName,
+  normalizeName,
+} from '../../../lib/recipients'
 
 export default async function handle(req, res) {
   const { id } = req.query
@@ -10,19 +14,18 @@ export default async function handle(req, res) {
       const updateData = {}
       if (group !== undefined) updateData.group = group
       if (name !== undefined) {
-        // Check if new name already exists
-        const existing = await prisma.recipient.findFirst({
-          where: {
-            name,
-            NOT: { id: Number(id) },
-          },
-        })
+        const cleanName = normalizeName(name)
+        if (!cleanName) {
+          return res.status(400).json({ error: 'Name cannot be empty' })
+        }
+        // Names must be unique ignoring case (pages are looked up that way)
+        const existing = await findRecipientWithSameName(cleanName, Number(id))
         if (existing) {
           return res
             .status(400)
-            .json({ error: `Recipient "${name}" already exists` })
+            .json({ error: `Recipient "${existing.name}" already exists` })
         }
-        updateData.name = name
+        updateData.name = cleanName
       }
 
       const result = await prisma.recipient.update({
