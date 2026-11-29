@@ -70,6 +70,8 @@ export default function RecipientSidebarList({ yearId, groups }) {
             <nav className="space-y-2">
               {members.map((recipient) => {
                 const noGifts = recipient.giftCount === 0
+                const allPurchased =
+                  !noGifts && recipient.completedCount === recipient.giftCount
                 const isActive = pathname === hrefFor(recipient.name)
                 return (
                   <Link
@@ -90,12 +92,39 @@ export default function RecipientSidebarList({ yearId, groups }) {
                         {recipient.name}
                       </span>
                       <span
-                        className={`text-sm font-semibold min-w-[28px] h-7 flex items-center justify-center rounded-full ${
+                        title={
+                          noGifts
+                            ? 'No gifts yet'
+                            : allPurchased
+                              ? recipient.giftCount === 1
+                                ? 'Gift purchased'
+                                : `All ${recipient.giftCount} gifts purchased`
+                              : `${recipient.completedCount} of ${recipient.giftCount} purchased`
+                        }
+                        className={`text-sm font-semibold min-w-[28px] h-7 px-2 flex items-center justify-center gap-1 rounded-full ${
                           noGifts
                             ? 'bg-slate-200 text-slate-600'
-                            : 'bg-slate-700 text-white'
+                            : allPurchased
+                              ? 'bg-primary-600 text-white'
+                              : 'bg-slate-700 text-white'
                         }`}
                       >
+                        {allPurchased && (
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={3}
+                              d="M5 13l4 4L19 7"
+                            />
+                          </svg>
+                        )}
                         {recipient.giftCount}
                       </span>
                     </div>

@@ -30,10 +30,23 @@ const getCollectionData = async (yearName) => {
     },
   })
 
+  // Purchased (completed) gifts per recipient this year
+  const completed = await prisma.gift.groupBy({
+    by: ['recipientId'],
+    where: { collectionId: collection.id, isGiftIdea: false, completed: true },
+    _count: { _all: true },
+  })
+  const completedByRecipient = Object.fromEntries(
+    completed.map((c) => [c.recipientId, c._count._all]),
+  )
+
   return {
     collectionName: collection.name,
     collectionId: collection.id,
-    recipients,
+    recipients: recipients.map((r) => ({
+      ...r,
+      completedCount: completedByRecipient[r.id] ?? 0,
+    })),
   }
 }
 
@@ -44,7 +57,12 @@ export default async function YearLayout({ children, params }) {
     group,
     members: recipients
       .filter((r) => groupOf(r) === group)
-      .map((r) => ({ id: r.id, name: r.name, giftCount: r._count.gifts })),
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        giftCount: r._count.gifts,
+        completedCount: r.completedCount,
+      })),
   })).filter(({ members }) => members.length > 0)
 
   return (
