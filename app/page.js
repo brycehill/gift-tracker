@@ -101,7 +101,7 @@ export default async function Home() {
               Start tracking your holiday gifts 🎁
             </p>
             <Link
-              href="/import"
+              href="/admin"
               className="inline-block px-8 py-4 bg-green-700 text-white rounded-xl hover:bg-green-800 transition-all shadow-lg hover:shadow-xl font-semibold text-lg"
             >
               Add Your First Year

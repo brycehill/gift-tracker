@@ -225,7 +225,7 @@ export default async function YearDashboard({ params }) {
             Start adding gifts for your recipients
           </p>
           <Link
-            href="/import"
+            href="/admin"
             className="inline-block px-6 py-3 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors font-semibold"
           >
             Add Gifts
