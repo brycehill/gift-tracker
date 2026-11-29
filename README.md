@@ -64,7 +64,7 @@ npm run dev
 
 6. **Open your browser**
 
-Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! 🎉
+Visit [http://localhost:8080](http://localhost:8080) and start tracking gifts! 🎉
 
 ### First Time Setup
 
@@ -95,7 +95,7 @@ Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! �
 
 1. Make sure `GIFT_TRACKER_PASSWORD` is set in `.env`
 2. Run `npm run start:home` (allow incoming connections for `node` if macOS asks)
-3. On another device on the same Wi-Fi, open `http://<your-mac-name>.local:3000`
+3. On another device on the same Wi-Fi, open `http://<your-mac-name>.local:8080`
    (find the name with `scutil --get LocalHostName`) and enter the password
 
 The app is only reachable while this computer is awake and the command is running.
