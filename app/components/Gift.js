@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import { createPortal } from 'react-dom'
 import { categoryBadge } from '../../lib/categories'
 import { formatMoney } from '../../lib/money'
+import MoveMenu from './MoveMenu'
+
+const TO_IDEAS = '__gift-ideas__'
 
 export default function Gift(props) {
   const {
@@ -199,6 +202,15 @@ export default function Gift(props) {
     )
   }
 
+  // "Move" menu choices: the kid sections (if any) plus Gift Ideas
+  const canMoveToIdeas = showMoveToGiftIdeas && onMoveToGiftIdeas
+  const moveOptions = [
+    ...(categoryOptions && onChangeCategory ? categoryOptions : []),
+    ...(canMoveToIdeas
+      ? [{ key: TO_IDEAS, label: '💡 Gift Ideas', separated: true }]
+      : []),
+  ]
+
   // Actions are hover-revealed for mouse users, always visible on touch
   const revealClass =
     'pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100'
@@ -343,24 +355,6 @@ export default function Gift(props) {
 
           {/* Controls row */}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {categoryOptions && onChangeCategory && (
-              <label className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="sr-only sm:not-sr-only">Move to</span>
-                <select
-                  value={category || ''}
-                  onChange={(e) => onChangeCategory(id, e.target.value || null)}
-                  aria-label="Move to section"
-                  className="px-2 py-1 pointer-coarse:py-2 border border-slate-300 rounded-md bg-white text-slate-700 text-xs focus:outline-none focus:border-primary-500 cursor-pointer"
-                >
-                  {categoryOptions.map((opt) => (
-                    <option key={opt.key || 'other'} value={opt.key || ''}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
             {!notes && !isEditing.notes && (
               <button
                 type="button"
@@ -372,28 +366,18 @@ export default function Gift(props) {
             )}
 
             <div className="ml-auto flex items-center gap-1.5">
-              {/* Move to Gift Ideas Button (for gift list items) */}
-              {showMoveToGiftIdeas && onMoveToGiftIdeas && (
-                <button
-                  onClick={() => onMoveToGiftIdeas(id)}
-                  className={`p-1.5 pointer-coarse:p-2.5 rounded-lg bg-slate-200 text-slate-600 hover:bg-slate-300 transition-all ${revealClass}`}
-                  title="Move to gift ideas"
-                  aria-label="Move to gift ideas"
-                >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                    />
-                  </svg>
-                </button>
+              {/* Move: other sections (Kids) and back to Gift Ideas */}
+              {moveOptions.length > 0 && (
+                <MoveMenu
+                  current={category}
+                  options={moveOptions}
+                  onSelect={(key) =>
+                    key === TO_IDEAS
+                      ? onMoveToGiftIdeas(id)
+                      : onChangeCategory(id, key)
+                  }
+                  className={revealClass}
+                />
               )}
 
               {/* Delete Button */}
