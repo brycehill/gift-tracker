@@ -43,7 +43,10 @@ echo 'DATABASE_URL="file:./dev.db"' > .env
 Or manually create `.env` with this content:
 ```
 DATABASE_URL="file:./dev.db"
+GIFT_TRACKER_PASSWORD="choose-a-long-password"
 ```
+
+The app is password-protected: every page asks for `GIFT_TRACKER_PASSWORD` (any username works). If it isn't set, the app refuses all requests.
 
 4. **Set up the database**
 ```bash
@@ -83,8 +86,18 @@ Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! �
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
 - `npm start` - Start production server
+- `npm run start:home` - Build and serve to other devices on your home network
 - `npm run lint` - Run ESLint
 - `npm run format` - Format code with Prettier
+
+## 🏠 Sharing on your home Wi-Fi
+
+1. Make sure `GIFT_TRACKER_PASSWORD` is set in `.env`
+2. Run `npm run start:home` (allow incoming connections for `node` if macOS asks)
+3. On another device on the same Wi-Fi, open `http://<your-mac-name>.local:3000`
+   (find the name with `scutil --get LocalHostName`) and enter the password
+
+The app is only reachable while this computer is awake and the command is running.
 
 ## 🔒 Privacy
 

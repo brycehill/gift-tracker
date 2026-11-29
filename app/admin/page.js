@@ -419,9 +419,25 @@ export default function ImportPage() {
                     ) : (
                       <button
                         onClick={() => handleEditRecipient(r.id, r.name)}
-                        className="font-semibold hover:text-primary-600 transition-colors"
+                        title={`Rename ${r.name}`}
+                        className="group/name inline-flex items-center gap-2 font-semibold hover:text-primary-600 transition-colors"
                       >
                         {r.name}
+                        <svg
+                          className="w-4 h-4 text-slate-400 group-hover/name:text-primary-600 transition-colors"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.536a2 2 0 01-.878.513L8 18l.951-3.658A2 2 0 019.464 13.464z"
+                          />
+                        </svg>
+                        <span className="sr-only">Rename</span>
                       </button>
                     )}
                     <select
