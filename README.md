@@ -87,6 +87,7 @@ Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! ð
 - `npm run build` - Build for production
 - `npm start` - Start production server
 - `npm run start:home` - Build and serve to other devices on your home network
+- `npm run backup` - Back up the database to `backups/`
 - `npm run lint` - Run ESLint
 - `npm run format` - Format code with Prettier
 
@@ -98,6 +99,15 @@ Visit [http://localhost:3000](http://localhost:3000) and start tracking gifts! ð
    (find the name with `scutil --get LocalHostName`) and enter the password
 
 The app is only reachable while this computer is awake and the command is running.
+
+## ðŸ’¾ Backups
+
+While the app is running it backs up the database automatically: on startup (if the last backup is over a day old) and then daily. Backups go to `backups/` (gitignored) and the newest 30 are kept. Run `npm run backup` to make one any time.
+
+To restore, stop the app and copy a backup over the database:
+```bash
+cp backups/gift-tracker-YYYY-MM-DD_HHMMSS.db prisma/dev.db
+```
 
 ## ðŸ”’ Privacy
 
