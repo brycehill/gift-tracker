@@ -1,5 +1,6 @@
 import prisma from '../../../lib/prisma'
 import Link from 'next/link'
+import { RECIPIENT_GROUPS, groupOf } from '../../../lib/groups'
 
 export default async function YearDashboard({ params }) {
   const { id: yearName } = await params
@@ -44,7 +45,7 @@ export default async function YearDashboard({ params }) {
     if (!acc[recipientName]) {
       acc[recipientName] = {
         name: recipientName,
-        group: gift.recipient.group || 'Extended Family',
+        group: groupOf(gift.recipient),
         gifts: [],
         total: 0,
         completed: 0,
@@ -59,10 +60,10 @@ export default async function YearDashboard({ params }) {
   const allRecipientStats = Object.values(giftsByRecipient).sort(
     (a, b) => b.total - a.total,
   )
-  const kidsStats = allRecipientStats.filter((r) => r.group === 'Kids')
-  const extendedFamilyStats = allRecipientStats.filter(
-    (r) => r.group === 'Extended Family',
-  )
+  const statsByGroup = RECIPIENT_GROUPS.map((group) => ({
+    group,
+    recipients: allRecipientStats.filter((r) => r.group === group),
+  })).filter(({ recipients }) => recipients.length > 0)
 
   return (
     <div className="space-y-6">
@@ -146,14 +147,17 @@ export default async function YearDashboard({ params }) {
             Breakdown by Recipient
           </h3>
 
-          {/* Kids Section */}
-          {kidsStats.length > 0 && (
-            <div className="mb-6">
+          {/* One section per recipient group */}
+          {statsByGroup.map(({ group, recipients }, i) => (
+            <div
+              key={group}
+              className={i < statsByGroup.length - 1 ? 'mb-6' : ''}
+            >
               <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 px-2">
-                Kids
+                {group}
               </h4>
               <div className="space-y-3">
-                {kidsStats.map((recipient) => (
+                {recipients.map((recipient) => (
                   <Link
                     key={recipient.name}
                     href={`/year/${yearName}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
@@ -189,52 +193,7 @@ export default async function YearDashboard({ params }) {
                 ))}
               </div>
             </div>
-          )}
-
-          {/* Extended Family Section */}
-          {extendedFamilyStats.length > 0 && (
-            <div>
-              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 px-2">
-                Extended Family
-              </h4>
-              <div className="space-y-3">
-                {extendedFamilyStats.map((recipient) => (
-                  <Link
-                    key={recipient.name}
-                    href={`/year/${yearName}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
-                    className="block p-4 bg-slate-50 hover:bg-accent-50 rounded-lg border border-slate-200 hover:border-accent-300 transition-all group"
-                  >
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-semibold text-slate-800 group-hover:text-accent-700">
-                          {recipient.name}
-                        </p>
-                        <p className="text-sm text-slate-600">
-                          {recipient.gifts.length}{' '}
-                          {recipient.gifts.length === 1 ? 'gift' : 'gifts'} ·{' '}
-                          {recipient.completed} completed
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-bold text-slate-800">
-                          ${recipient.total.toFixed(2)}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {recipient.gifts.length > 0
-                            ? Math.round(
-                                (recipient.completed / recipient.gifts.length) *
-                                  100,
-                              )
-                            : 0}
-                          % done
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
+          ))}
         </div>
       ) : (
         <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-red-200 p-12 text-center">

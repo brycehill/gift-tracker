@@ -11,6 +11,7 @@ export default async function handle(req, res) {
         completed,
         notes,
         isGiftIdea,
+        category,
       } = req.body
 
       const result = await prisma.gift.create({
@@ -22,6 +23,7 @@ export default async function handle(req, res) {
           completed: completed || false,
           notes: notes || null,
           isGiftIdea: isGiftIdea || false,
+          category: category || null,
         },
       })
       return res.json(result)

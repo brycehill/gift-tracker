@@ -3,6 +3,9 @@ import prisma from '../lib/prisma'
 import Card from './components/Card'
 import Button from './components/Button'
 
+// Always read fresh data from the DB rather than prerendering at build time
+export const dynamic = 'force-dynamic'
+
 export default async function Home() {
   // Get collections with stats (exclude gift ideas)
   const collections = await prisma.collection.findMany({

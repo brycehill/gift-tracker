@@ -1,6 +1,10 @@
 import prisma from '../../../lib/prisma'
 import Link from 'next/link'
+import { RECIPIENT_GROUPS, groupOf } from '../../../lib/groups'
 import AddRecipientButton from '../../components/AddRecipientButton'
+import RecipientSidebarList, {
+  ShowAllRecipientsToggle,
+} from '../../components/RecipientSidebarList'
 
 const getCollectionData = async (yearName) => {
   const collection = await prisma.collection.findFirst({
@@ -36,6 +40,12 @@ const getCollectionData = async (yearName) => {
 export default async function YearLayout({ children, params }) {
   const { id } = await params
   const { collectionName, recipients } = await getCollectionData(id)
+  const sidebarGroups = RECIPIENT_GROUPS.map((group) => ({
+    group,
+    members: recipients
+      .filter((r) => groupOf(r) === group)
+      .map((r) => ({ id: r.id, name: r.name, giftCount: r._count.gifts })),
+  })).filter(({ members }) => members.length > 0)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-green-50">
@@ -74,9 +84,12 @@ export default async function YearLayout({ children, params }) {
           {/* Sidebar - Recipients */}
           <aside className="w-72 flex-shrink-0">
             <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6 sticky top-8">
-              <h2 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                <span>👥</span> Recipients
-              </h2>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <span>👥</span> Recipients
+                </h2>
+                <ShowAllRecipientsToggle />
+              </div>
 
               {/* Add Recipient Button */}
               <div className="mb-4">
@@ -88,96 +101,7 @@ export default async function YearLayout({ children, params }) {
                   No recipients yet - add one above!
                 </p>
               ) : (
-                <>
-                  {/* Kids Section */}
-                  {recipients.filter((r) => r.group === 'Kids').length > 0 && (
-                    <div className="mb-6 pb-6 border-b-2 border-slate-200">
-                      <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3 px-2">
-                        Kids
-                      </h3>
-                      <nav className="space-y-2">
-                        {recipients
-                          .filter((r) => r.group === 'Kids')
-                          .map((recipient) => {
-                            const noGifts = recipient._count.gifts === 0
-                            return (
-                              <Link
-                                key={recipient.id}
-                                href={`/year/${id}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
-                                className={`block px-4 py-3 rounded-lg transition-all ${
-                                  noGifts
-                                    ? 'bg-slate-50 hover:bg-slate-100 border border-slate-300'
-                                    : 'bg-white hover:bg-slate-50 border border-slate-300'
-                                }`}
-                              >
-                                <div className="flex justify-between items-center">
-                                  <span
-                                    className={`font-medium ${noGifts ? 'text-slate-600' : 'text-slate-800'}`}
-                                  >
-                                    {recipient.name}
-                                  </span>
-                                  <span
-                                    className={`text-sm font-semibold min-w-[28px] h-7 flex items-center justify-center rounded-full ${
-                                      noGifts
-                                        ? 'bg-slate-200 text-slate-600'
-                                        : 'bg-slate-700 text-white'
-                                    }`}
-                                  >
-                                    {recipient._count.gifts}
-                                  </span>
-                                </div>
-                              </Link>
-                            )
-                          })}
-                      </nav>
-                    </div>
-                  )}
-
-                  {/* Extended Family Section */}
-                  {recipients.filter((r) => r.group === 'Extended Family')
-                    .length > 0 && (
-                    <div>
-                      <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 px-2">
-                        Extended Family
-                      </h3>
-                      <nav className="space-y-2">
-                        {recipients
-                          .filter((r) => r.group === 'Extended Family')
-                          .map((recipient) => {
-                            const noGifts = recipient._count.gifts === 0
-                            return (
-                              <Link
-                                key={recipient.id}
-                                href={`/year/${id}/recipient/${encodeURIComponent(recipient.name.toLowerCase())}`}
-                                className={`block px-4 py-3 rounded-lg transition-all ${
-                                  noGifts
-                                    ? 'bg-slate-50 hover:bg-slate-100 border border-slate-300'
-                                    : 'bg-white hover:bg-slate-50 border border-slate-300'
-                                }`}
-                              >
-                                <div className="flex justify-between items-center">
-                                  <span
-                                    className={`font-medium ${noGifts ? 'text-slate-600' : 'text-slate-800'}`}
-                                  >
-                                    {recipient.name}
-                                  </span>
-                                  <span
-                                    className={`text-sm font-semibold min-w-[28px] h-7 flex items-center justify-center rounded-full ${
-                                      noGifts
-                                        ? 'bg-slate-200 text-slate-600'
-                                        : 'bg-slate-700 text-white'
-                                    }`}
-                                  >
-                                    {recipient._count.gifts}
-                                  </span>
-                                </div>
-                              </Link>
-                            )
-                          })}
-                      </nav>
-                    </div>
-                  )}
-                </>
+                <RecipientSidebarList yearId={id} groups={sidebarGroups} />
               )}
             </div>
           </aside>

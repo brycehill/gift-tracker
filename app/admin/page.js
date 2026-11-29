@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { RECIPIENT_GROUPS, DEFAULT_GROUP } from '../../lib/groups'
 
 export default function ImportPage() {
   const [collections, setCollections] = useState([])
@@ -10,7 +12,7 @@ export default function ImportPage() {
   const [yearName, setYearName] = useState('')
   const [recipientData, setRecipientData] = useState({
     name: '',
-    group: 'Extended Family',
+    group: DEFAULT_GROUP,
   })
   const [giftData, setGiftData] = useState({
     name: '',
@@ -83,7 +85,7 @@ export default function ImportPage() {
       })
       if (res.ok) {
         setMessage('✅ Recipient added successfully!')
-        setRecipientData({ name: '', group: 'Extended Family' })
+        setRecipientData({ name: '', group: DEFAULT_GROUP })
         loadData()
         setTimeout(() => setMessage(''), 3000)
       } else {
@@ -251,7 +253,7 @@ export default function ImportPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <a
+      <Link
         href="/"
         className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors mb-4"
       >
@@ -269,7 +271,7 @@ export default function ImportPage() {
           />
         </svg>
         Back to Home
-      </a>
+      </Link>
       <h1 className="text-4xl font-bold mb-8 text-slate-800">Admin</h1>
 
       {message && (
@@ -362,8 +364,11 @@ export default function ImportPage() {
               }
               className="px-4 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500"
             >
-              <option value="Kids">Kids</option>
-              <option value="Extended Family">Extended Family</option>
+              {RECIPIENT_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
             </select>
             <button
               type="submit"
@@ -420,7 +425,7 @@ export default function ImportPage() {
                       </button>
                     )}
                     <select
-                      value={r.group || 'Extended Family'}
+                      value={r.group || DEFAULT_GROUP}
                       onChange={(e) =>
                         handleUpdateGroup(r.id, e.target.value, r.name)
                       }
@@ -429,8 +434,11 @@ export default function ImportPage() {
                       }
                       className="text-xs px-2 py-1 rounded-lg border-2 border-slate-300 bg-white text-slate-700 focus:outline-none focus:border-primary-500 font-medium"
                     >
-                      <option value="Kids">Kids</option>
-                      <option value="Extended Family">Extended Family</option>
+                      {RECIPIENT_GROUPS.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
                     </select>
                     {r._count && (
                       <span className="text-xs text-slate-500">

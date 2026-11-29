@@ -7,6 +7,8 @@ export default function AddGiftButton({
   recipientId,
   collectionId,
   isGiftIdea = false,
+  category = null,
+  label = null,
 }) {
   const router = useRouter()
   const [isOpen, setIsOpen] = useState(false)
@@ -47,6 +49,7 @@ export default function AddGiftButton({
           completed: formData.completed,
           notes: formData.notes || null,
           isGiftIdea: isGiftIdea,
+          category: category,
         }),
       })
 
@@ -87,7 +90,7 @@ export default function AddGiftButton({
             d="M12 4v16m8-8H4"
           />
         </svg>
-        {isGiftIdea ? 'Add Gift Idea' : 'Add Gift'}
+        {label || (isGiftIdea ? 'Add Gift Idea' : 'Add Gift')}
       </button>
     )
   }

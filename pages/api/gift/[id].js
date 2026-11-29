@@ -5,7 +5,7 @@ export default async function handle(req, res) {
 
   if (req.method === 'PUT') {
     try {
-      const { completed, name, price, notes, isGiftIdea } = req.body
+      const { completed, name, price, notes, isGiftIdea, category } = req.body
 
       // Build update data object with only provided fields
       const updateData = {}
@@ -16,6 +16,7 @@ export default async function handle(req, res) {
       if (isGiftIdea !== undefined) updateData.isGiftIdea = isGiftIdea
       if ('collectionId' in req.body)
         updateData.collectionId = req.body.collectionId
+      if ('category' in req.body) updateData.category = req.body.category
 
       const gift = await prisma.gift.update({
         where: { id: Number(id) },

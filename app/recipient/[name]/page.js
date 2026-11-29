@@ -201,7 +201,7 @@ export default function RecipientOverviewPage({ params }) {
                   {!isCollapsed && (
                     <div className="px-6 pb-6 space-y-3 border-t border-slate-200 pt-4">
                       {yearData.gifts.map((gift) => (
-                        <Gift key={gift.id} {...gift} />
+                        <Gift key={gift.id} {...gift} showCategory />
                       ))}
                     </div>
                   )}

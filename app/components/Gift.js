@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createPortal } from 'react-dom'
+import { categoryBadge } from '../../lib/categories'
 
 export default function Gift(props) {
   const {
@@ -16,7 +17,12 @@ export default function Gift(props) {
     showMoveToGiftIdeas,
     onMoveToGiftIdeas,
     simplified,
+    category,
+    showCategory,
+    categoryOptions,
+    onChangeCategory,
   } = props
+  const badge = showCategory ? categoryBadge(category) : null
   const [isEditing, setIsEditing] = useState({
     name: false,
     price: false,
@@ -237,6 +243,11 @@ export default function Gift(props) {
               onClick={() => handleClick('name')}
             >
               {name}
+              {badge && (
+                <span className="ml-2 align-middle inline-block text-xs font-medium no-underline px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  {badge}
+                </span>
+              )}
             </h4>
           )}
 
@@ -261,6 +272,24 @@ export default function Gift(props) {
             >
               {notes || '(click to add notes)'}
             </p>
+          )}
+
+          {/* Category picker (Kids only) */}
+          {categoryOptions && onChangeCategory && (
+            <label className="inline-flex items-center gap-2 text-xs text-slate-500">
+              Move to
+              <select
+                value={category || ''}
+                onChange={(e) => onChangeCategory(id, e.target.value || null)}
+                className="px-2 py-1 border border-slate-300 rounded-md bg-white text-slate-700 focus:outline-none focus:border-primary-500 cursor-pointer"
+              >
+                {categoryOptions.map((opt) => (
+                  <option key={opt.key || 'other'} value={opt.key || ''}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
         </div>
 
@@ -358,8 +387,8 @@ export default function Gift(props) {
               </h3>
               <p className="text-slate-600 mb-6">
                 Are you sure you want to delete{' '}
-                <span className="font-semibold">"{name}"</span>? This action
-                cannot be undone.
+                <span className="font-semibold">&ldquo;{name}&rdquo;</span>?
+                This action cannot be undone.
               </p>
               <div className="flex gap-3 justify-end">
                 <button

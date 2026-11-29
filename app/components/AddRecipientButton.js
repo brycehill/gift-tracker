@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { RECIPIENT_GROUPS, DEFAULT_GROUP } from '../../lib/groups'
 
 export default function AddRecipientButton() {
   const router = useRouter()
@@ -9,7 +10,7 @@ export default function AddRecipientButton() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
-    group: 'Extended Family',
+    group: DEFAULT_GROUP,
   })
   const inputRef = useRef(null)
 
@@ -22,7 +23,7 @@ export default function AddRecipientButton() {
 
   const handleCancel = () => {
     setIsOpen(false)
-    setFormData({ name: '', group: 'Extended Family' })
+    setFormData({ name: '', group: DEFAULT_GROUP })
   }
 
   const handleSubmit = async (e) => {
@@ -37,7 +38,7 @@ export default function AddRecipientButton() {
       })
 
       if (res.ok) {
-        setFormData({ name: '', group: 'Extended Family' })
+        setFormData({ name: '', group: DEFAULT_GROUP })
         setIsOpen(false)
         router.refresh()
       } else {
@@ -96,8 +97,11 @@ export default function AddRecipientButton() {
         className="w-full px-3 py-2 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500 text-sm mb-2"
         disabled={isSubmitting}
       >
-        <option value="Kids">Kids</option>
-        <option value="Extended Family">Extended Family</option>
+        {RECIPIENT_GROUPS.map((g) => (
+          <option key={g} value={g}>
+            {g}
+          </option>
+        ))}
       </select>
       <div className="flex gap-2">
         <button

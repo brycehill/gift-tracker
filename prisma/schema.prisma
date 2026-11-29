@@ -17,6 +17,7 @@ model Gift {
   price        Decimal?    @default(0)
   notes        String?
   isGiftIdea   Boolean     @default(false)
+  category     String?
   recipient    Recipient   @relation(fields: [recipientId], references: [id])
   recipientId  Int        
   collection   Collection? @relation(fields: [collectionId], references: [id])
