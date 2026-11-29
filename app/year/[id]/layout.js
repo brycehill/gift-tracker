@@ -2,6 +2,7 @@ import prisma from '../../../lib/prisma'
 import Link from 'next/link'
 import { RECIPIENT_GROUPS, groupOf } from '../../../lib/groups'
 import AddRecipientButton from '../../components/AddRecipientButton'
+import RecipientsPanel from '../../components/RecipientsPanel'
 import RecipientSidebarList, {
   ShowAllRecipientsToggle,
 } from '../../components/RecipientSidebarList'
@@ -67,9 +68,9 @@ export default async function YearLayout({ children, params }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-green-50">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
           <Link
             href="/"
             className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors mb-4 group"
@@ -91,41 +92,45 @@ export default async function YearLayout({ children, params }) {
           </Link>
 
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-bold text-slate-800">
+            <h1 className="text-3xl sm:text-4xl font-bold text-slate-800">
               🎁 {collectionName}
             </h1>
           </div>
         </div>
 
-        {/* Main Layout */}
-        <div className="flex gap-8">
-          {/* Sidebar - Recipients */}
-          <aside className="w-72 flex-shrink-0">
-            <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6 sticky top-8">
-              <div className="flex items-center justify-between gap-2 mb-3">
+        {/* Main Layout: stacked on phones, sidebar + content on desktop */}
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+          <RecipientsPanel
+            names={recipients.map((r) => r.name)}
+            header={
+              <div className="hidden lg:flex items-center justify-between gap-2 mb-3">
                 <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
                   <span>👥</span> Recipients
                 </h2>
                 <ShowAllRecipientsToggle />
               </div>
-
-              {/* Add Recipient Button */}
-              <div className="mb-4">
-                <AddRecipientButton />
-              </div>
-
-              {recipients.length === 0 ? (
-                <p className="text-sm text-slate-500 text-center py-4">
-                  No recipients yet - add one above!
-                </p>
-              ) : (
-                <RecipientSidebarList yearId={id} groups={sidebarGroups} />
-              )}
+            }
+          >
+            <div className="lg:hidden flex justify-end mb-3">
+              <ShowAllRecipientsToggle />
             </div>
-          </aside>
+
+            {/* Add Recipient Button */}
+            <div className="mb-4">
+              <AddRecipientButton />
+            </div>
+
+            {recipients.length === 0 ? (
+              <p className="text-sm text-slate-500 text-center py-4">
+                No recipients yet - add one above!
+              </p>
+            ) : (
+              <RecipientSidebarList yearId={id} groups={sidebarGroups} />
+            )}
+          </RecipientsPanel>
 
           {/* Main Content */}
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 min-w-0">{children}</main>
         </div>
       </div>
     </div>

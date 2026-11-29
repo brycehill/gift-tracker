@@ -3,6 +3,8 @@
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
 import Gift from '../../components/Gift'
+import SpentOfPlanned from '../../components/SpentOfPlanned'
+import { moneyTotals } from '../../../lib/money'
 
 export default function RecipientOverviewPage({ params }) {
   const { name: recipientName } = use(params)
@@ -76,7 +78,7 @@ export default function RecipientOverviewPage({ params }) {
     (sum, year) => sum + year.completed,
     0,
   )
-  const totalSpent = yearStats.reduce((sum, year) => sum + year.total, 0)
+  const allTotals = moneyTotals(yearStats.flatMap((year) => year.gifts))
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-green-50">
@@ -128,10 +130,12 @@ export default function RecipientOverviewPage({ params }) {
               </p>
             </div>
             <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-              <p className="text-sm text-slate-600 mb-1">Total Spent</p>
-              <p className="text-3xl font-bold text-slate-800">
-                ${totalSpent.toFixed(2)}
-              </p>
+              <p className="text-sm text-slate-600 mb-1">Spent</p>
+              <SpentOfPlanned
+                spent={allTotals.spent}
+                planned={allTotals.planned}
+                className="text-3xl font-bold text-slate-800"
+              />
             </div>
           </div>
         </div>
@@ -191,8 +195,11 @@ export default function RecipientOverviewPage({ params }) {
                           {yearData.completed} / {yearData.gifts.length}{' '}
                           completed
                         </span>
-                        <span className="font-bold text-slate-800">
-                          ${yearData.total.toFixed(2)}
+                        <span className="text-right">
+                          <SpentOfPlanned
+                            {...moneyTotals(yearData.gifts)}
+                            className="font-bold text-slate-800"
+                          />
                         </span>
                       </div>
                     </div>

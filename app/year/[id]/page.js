@@ -1,6 +1,8 @@
 import prisma from '../../../lib/prisma'
 import Link from 'next/link'
 import { RECIPIENT_GROUPS, groupOf } from '../../../lib/groups'
+import { moneyTotals } from '../../../lib/money'
+import SpentOfPlanned from '../../components/SpentOfPlanned'
 
 export default async function YearDashboard({ params }) {
   const { id: yearName } = await params
@@ -32,10 +34,7 @@ export default async function YearDashboard({ params }) {
   // Calculate stats
   const totalGifts = gifts.length
   const completedGifts = gifts.filter((g) => g.completed).length
-  const totalSpent = gifts.reduce(
-    (sum, gift) => sum + Number(gift.price || 0),
-    0,
-  )
+  const { spent, planned } = moneyTotals(gifts)
   const completionRate =
     totalGifts > 0 ? Math.round((completedGifts / totalGifts) * 100) : 0
 
@@ -48,12 +47,16 @@ export default async function YearDashboard({ params }) {
         group: groupOf(gift.recipient),
         gifts: [],
         total: 0,
+        spent: 0,
         completed: 0,
       }
     }
     acc[recipientName].gifts.push(gift)
     acc[recipientName].total += Number(gift.price || 0)
-    if (gift.completed) acc[recipientName].completed += 1
+    if (gift.completed) {
+      acc[recipientName].completed += 1
+      acc[recipientName].spent += Number(gift.price || 0)
+    }
     return acc
   }, {})
 
@@ -68,47 +71,51 @@ export default async function YearDashboard({ params }) {
   return (
     <div className="space-y-6">
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-3xl">🎁</span>
             <div>
               <p className="text-sm text-slate-600">Total Gifts</p>
-              <p className="text-3xl font-bold text-slate-800">{totalGifts}</p>
+              <p className="text-2xl sm:text-3xl font-bold text-slate-800">
+                {totalGifts}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-accent-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-accent-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-3xl">✅</span>
             <div>
               <p className="text-sm text-slate-600">Completed</p>
-              <p className="text-3xl font-bold text-slate-800">
+              <p className="text-2xl sm:text-3xl font-bold text-slate-800">
                 {completedGifts}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-3xl">💰</span>
             <div>
-              <p className="text-sm text-slate-600">Total Spent</p>
-              <p className="text-3xl font-bold text-slate-800">
-                ${totalSpent.toFixed(2)}
-              </p>
+              <p className="text-sm text-slate-600">Spent</p>
+              <SpentOfPlanned
+                spent={spent}
+                planned={planned}
+                className="text-2xl sm:text-3xl font-bold text-slate-800"
+              />
             </div>
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-2">
             <span className="text-3xl">📊</span>
             <div>
               <p className="text-sm text-slate-600">Progress</p>
-              <p className="text-3xl font-bold text-slate-800">
+              <p className="text-2xl sm:text-3xl font-bold text-slate-800">
                 {completionRate}%
               </p>
             </div>
@@ -118,7 +125,7 @@ export default async function YearDashboard({ params }) {
 
       {/* Progress Bar */}
       {totalGifts > 0 && (
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4">
             Shopping Progress
           </h3>
@@ -142,7 +149,7 @@ export default async function YearDashboard({ params }) {
 
       {/* Recipients Breakdown */}
       {allRecipientStats.length > 0 ? (
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4">
             Breakdown by Recipient
           </h3>
@@ -175,18 +182,11 @@ export default async function YearDashboard({ params }) {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="font-bold text-slate-800">
-                          ${recipient.total.toFixed(2)}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {recipient.gifts.length > 0
-                            ? Math.round(
-                                (recipient.completed / recipient.gifts.length) *
-                                  100,
-                              )
-                            : 0}
-                          % done
-                        </p>
+                        <SpentOfPlanned
+                          spent={recipient.spent}
+                          planned={recipient.total}
+                          className="font-bold text-slate-800"
+                        />
                       </div>
                     </div>
                   </Link>

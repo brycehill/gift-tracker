@@ -2,6 +2,8 @@ import Link from 'next/link'
 import prisma from '../lib/prisma'
 import Card from './components/Card'
 import Button from './components/Button'
+import SpentOfPlanned from './components/SpentOfPlanned'
+import { moneyTotals } from '../lib/money'
 
 // Always read fresh data from the DB rather than prerendering at build time
 export const dynamic = 'force-dynamic'
@@ -29,10 +31,7 @@ export default async function Home() {
   const collectionsWithStats = collections.map((collection) => {
     const totalGifts = collection.gifts.length
     const completedGifts = collection.gifts.filter((g) => g.completed).length
-    const totalSpent = collection.gifts.reduce(
-      (sum, gift) => sum + Number(gift.price || 0),
-      0,
-    )
+    const { spent, planned } = moneyTotals(collection.gifts)
     const completionRate =
       totalGifts > 0 ? Math.round((completedGifts / totalGifts) * 100) : 0
 
@@ -46,7 +45,8 @@ export default async function Home() {
       stats: {
         totalGifts,
         completedGifts,
-        totalSpent,
+        spent,
+        planned,
         completionRate,
       },
     }
@@ -149,7 +149,7 @@ export default async function Home() {
 
                     {/* Stats Grid */}
                     {c.stats.totalGifts > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                         <div className="flex flex-col py-3 px-4 bg-red-50 rounded-xl">
                           <span className="text-sm text-red-700 font-medium mb-1">
                             🎁 Total Gifts
@@ -170,11 +170,14 @@ export default async function Home() {
 
                         <div className="flex flex-col py-3 px-4 bg-amber-50 rounded-xl">
                           <span className="text-sm text-amber-700 font-medium mb-1">
-                            💰 Total Spent
+                            💰 Spent
                           </span>
-                          <span className="text-3xl font-bold text-amber-900">
-                            ${c.stats.totalSpent.toFixed(2)}
-                          </span>
+                          <SpentOfPlanned
+                            spent={c.stats.spent}
+                            planned={c.stats.planned}
+                            className="text-2xl sm:text-3xl font-bold text-amber-900"
+                            subClassName="text-xs font-medium text-amber-700"
+                          />
                         </div>
 
                         <div className="flex flex-col py-3 px-4 bg-blue-50 rounded-xl">
@@ -276,10 +279,15 @@ export default async function Home() {
 
                               <div className="flex justify-between items-center py-2 px-3 bg-amber-50 rounded-lg">
                                 <span className="text-sm text-amber-800 font-medium">
-                                  💰 Total Spent
+                                  💰 Spent
                                 </span>
-                                <span className="font-bold text-amber-900">
-                                  ${c.stats.totalSpent.toFixed(2)}
+                                <span className="text-right">
+                                  <SpentOfPlanned
+                                    spent={c.stats.spent}
+                                    planned={c.stats.planned}
+                                    className="font-bold text-amber-900"
+                                    subClassName="text-xs font-medium text-amber-700"
+                                  />
                                 </span>
                               </div>
 

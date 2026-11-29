@@ -252,7 +252,7 @@ export default function ImportPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
       <Link
         href="/"
         className="inline-flex items-center text-slate-600 hover:text-accent-600 transition-colors mb-4"
@@ -281,11 +281,14 @@ export default function ImportPage() {
       )}
 
       {/* Add Year/Collection */}
-      <div className="mb-8 p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
+      <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
         <h2 className="text-2xl font-bold mb-4 text-slate-800">
           Add Year/Collection
         </h2>
-        <form onSubmit={handleAddYear} className="flex gap-2">
+        <form
+          onSubmit={handleAddYear}
+          className="flex flex-col sm:flex-row gap-2"
+        >
           <input
             type="text"
             placeholder="e.g., 2023"
@@ -341,12 +344,12 @@ export default function ImportPage() {
       </div>
 
       {/* Add Recipient */}
-      <div className="mb-8 p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
+      <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
         <h2 className="text-2xl font-bold mb-4 text-slate-800">
           Add Recipient
         </h2>
         <form onSubmit={handleAddRecipient} className="space-y-3">
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               placeholder="Recipient name"
@@ -387,16 +390,16 @@ export default function ImportPage() {
               {recipients.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border-2 border-slate-200"
+                  className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 rounded-lg border-2 border-slate-200"
                 >
-                  <div className="flex items-center gap-3 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 flex-1 min-w-0">
                     {editingRecipient === r.id ? (
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="text"
                           value={editingName}
                           onChange={(e) => setEditingName(e.target.value)}
-                          className="px-3 py-1 border-2 border-primary-300 rounded-lg focus:outline-none focus:border-primary-500"
+                          className="min-w-0 w-40 px-3 py-1 border-2 border-primary-300 rounded-lg focus:outline-none focus:border-primary-500"
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') handleSaveRecipientName(r.id)
                             if (e.key === 'Escape') handleCancelEdit()
@@ -484,7 +487,7 @@ export default function ImportPage() {
       </div>
 
       {/* Add Gift */}
-      <div className="mb-8 p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
+      <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200">
         <h2 className="text-2xl font-bold mb-4 text-slate-800">Add Gift</h2>
         <form onSubmit={handleAddGift} className="space-y-4">
           <div>
@@ -503,7 +506,7 @@ export default function ImportPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold mb-1 text-slate-700">
                 Year *

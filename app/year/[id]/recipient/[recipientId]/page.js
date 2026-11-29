@@ -1,6 +1,8 @@
 import prisma from '../../../../../lib/prisma'
 import Link from 'next/link'
 import RecipientClient from './RecipientClient'
+import SpentOfPlanned from '../../../../components/SpentOfPlanned'
+import { moneyTotals } from '../../../../../lib/money'
 
 export default async function RecipientPage({ params }) {
   const { recipientId: recipientName, id: yearName } = await params
@@ -69,7 +71,7 @@ export default async function RecipientPage({ params }) {
   })
 
   // Calculate stats
-  const total = gifts.reduce((sum, { price }) => sum + Number(price || 0), 0)
+  const { spent, planned } = moneyTotals(gifts)
   const completed = gifts.filter((g) => g.completed).length
 
   // Convert Decimal to number for Client Components
@@ -106,9 +108,9 @@ export default async function RecipientPage({ params }) {
         Back to {yearName} Dashboard
       </Link>
       {/* Header */}
-      <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-3xl font-bold text-slate-800">
+      <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">
             {recipient.name}
           </h2>
           <Link
@@ -131,7 +133,7 @@ export default async function RecipientPage({ params }) {
             </svg>
           </Link>
         </div>
-        <div className="flex items-center gap-6 text-sm">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
           <div className="flex items-center gap-2">
             <span className="text-slate-600">Total:</span>
             <span className="font-semibold text-slate-800">
@@ -143,10 +145,14 @@ export default async function RecipientPage({ params }) {
             <span className="font-semibold text-slate-800">{completed}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-slate-600">Total Amount:</span>
-            <span className="font-bold text-slate-800">
-              ${total.toFixed(2)}
-            </span>
+            <span className="text-slate-600">Spent:</span>
+            <SpentOfPlanned
+              inline
+              spent={spent}
+              planned={planned}
+              className="font-bold text-slate-800"
+              subClassName="text-slate-500"
+            />
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   SLOT_CATEGORIES,
   isSlotCategory,
 } from '../../../../../lib/categories'
+import { formatMoney } from '../../../../../lib/money'
 
 // A collapsible card for one Kids section. Collapsed state is remembered
 // per section (across kids and years) in this browser.
@@ -67,7 +68,7 @@ function SectionCard({
         )}
       </button>
       {!collapsed && (
-        <div className={`p-4 ${isDragOver ? 'bg-primary-50' : ''}`}>
+        <div className={`p-3 sm:p-4 ${isDragOver ? 'bg-primary-50' : ''}`}>
           {children}
         </div>
       )}
@@ -102,7 +103,7 @@ export default function RecipientClient({
     list.reduce((sum, g) => sum + Number(g.price || 0), 0)
   const countLabel = (list, noun) =>
     list.length > 0
-      ? `${list.length} ${list.length === 1 ? noun : `${noun}s`} · $${sumPrices(list).toFixed(2)}`
+      ? `${list.length} ${list.length === 1 ? noun : `${noun}s`} · ${formatMoney(sumPrices(list))}`
       : null
 
   const categorizedGifts = isKid
@@ -320,12 +321,12 @@ export default function RecipientClient({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       {/* Gift Ideas and Notes - Side by Side */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Gift Ideas Section */}
         <div
-          className={`backdrop-blur rounded-xl shadow-md border-2 p-6 transition-all ${
+          className={`backdrop-blur rounded-xl shadow-md border-2 p-4 sm:p-6 transition-all ${
             isGiftIdeaDragOver
               ? 'border-primary-400 bg-primary-50'
               : 'border-slate-200 bg-white/90'
@@ -341,7 +342,7 @@ export default function RecipientClient({
                 Drop here to add to gift ideas
               </span>
             ) : (
-              <span className="text-xs text-slate-500 font-normal">
+              <span className="hidden lg:inline text-xs text-slate-500 font-normal">
                 (Drag items to gift list below)
               </span>
             )}
@@ -374,7 +375,7 @@ export default function RecipientClient({
         </div>
 
         {/* Notes Section */}
-        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-6">
+        <div className="bg-white/90 backdrop-blur rounded-xl shadow-md border-2 border-slate-200 p-4 sm:p-6">
           <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <span>📝</span> Notes
           </h3>
@@ -384,7 +385,7 @@ export default function RecipientClient({
             onChange={(e) => setNote(e.target.value)}
             onBlur={handleSaveNote}
             placeholder="Add notes about gift ideas, preferences, sizes, etc..."
-            className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500 min-h-[200px]"
+            className="w-full px-4 py-3 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-primary-500 min-h-[100px] lg:min-h-[200px]"
             disabled={isSavingNote}
           />
           {isSavingNote && (
@@ -393,9 +394,9 @@ export default function RecipientClient({
         </div>
       </div>
 
-      {/* Gift List Section */}
+      {/* Gift List Section (first on phones, below ideas/notes on desktop) */}
       <div
-        className={`backdrop-blur rounded-xl shadow-md border-2 p-6 transition-all ${
+        className={`order-first lg:order-none backdrop-blur rounded-xl shadow-md border-2 p-3 sm:p-6 transition-all ${
           isDragOver
             ? 'border-primary-400 bg-primary-50'
             : 'border-slate-200 bg-white/90'

@@ -23,7 +23,12 @@ export default function DraggableGift({ gift, onMoveToGiftList }) {
       onDragEnd={handleDragEnd}
       className={`cursor-move transition-opacity ${isDragging ? 'opacity-50' : 'opacity-100'}`}
     >
-      <Gift {...gift} simplified />
+      <Gift
+        {...gift}
+        simplified
+        showMoveButton
+        onMoveToGiftList={onMoveToGiftList}
+      />
     </div>
   )
 }
